@@ -6,29 +6,36 @@ It helps learners explore career directions, identify skill gaps, complete pract
 
 MARG AI is a career-guidance prototype, not an admissions, aptitude, accreditation, or employment decision system.
 
-## 1. Problem Statement
+## 1. Chosen Challenge Vertical
+
+**Vertical:** Career Guidance and Exploration
+
+**Primary Persona:** High school students (Grades 9–12) and early college learners who need personalized, practical guidance when exploring career pathways.
+
+**Secondary Stakeholders:** Parents, guardians, and mentors who may review student-approved progress summaries. Summaries are not automatically shared.
+
+**Core Logic:** MARG AI uses learner context, interests, study availability, skill evidence, practical missions, and advisory AI to help students explore career directions, identify development areas, and build personalized learning roadmaps.
+
+## 2. Problem Statement
 
 Students in late secondary and early undergraduate stages often face difficult career and subject-stream choices. They receive fragmented advice, generic personality quizzes, and limited opportunities to understand what working in a particular career actually involves.
 
 MARG AI addresses this problem through practical, evidence-grounded exploration. Students can explore career directions, complete learning missions, identify skill gaps, simulate career pathways, and receive personalized AI guidance while retaining control over their learning decisions.
-
-## 2. Target Persona
-
-**Primary Persona:** High school students (Grades 9–12) and early college learners exploring career domains such as engineering, AI and data science, product design, healthcare, sustainability, and economics.
-
-**Secondary Stakeholders:** Parents, guardians, and mentors who may review student-approved progress summaries. Summaries are not automatically shared.
 
 ## 3. Solution Approach
 
 MARG AI combines deterministic application logic with advisory AI assistance.
 
 ### Evidence-Based Skill Readiness
+
 Uses skill information, progress, submitted evidence, and verification statuses to represent learner development.
 
 ### Personalized Roadmaps
+
 Organizes learning activities around a learner's declared study availability and goals.
 
 ### Human-in-the-Loop AI Governance
+
 Supports four structured AI intents:
 
 - `guidance`
@@ -39,9 +46,11 @@ Supports four structured AI intents:
 AI responses are advisory. Proposed roadmap changes require explicit student approval before application.
 
 ### Opt-In Behavioral Personalization
+
 Uses simulation interaction signals for personalization only when the learner explicitly enables the feature.
 
 ### Practice Streaks
+
 Tracks consecutive unique UTC submission days rather than counting multiple submissions on the same day separately.
 
 ## 4. System Architecture
@@ -279,34 +288,6 @@ npm run build
 
 **Build note:** Vite reports a bundle-size advisory because a generated JavaScript chunk exceeds 500 kB after minification. The production build nevertheless completes successfully.
 
-### Production Execution
-
-After building:
-
-**Windows CMD:**
-
-```cmd
-set NODE_ENV=production
-set PORT=3000
-npm start
-```
-
-**PowerShell:**
-
-```powershell
-$env:NODE_ENV="production"
-$env:PORT="3000"
-npm start
-```
-
-**macOS / Linux:**
-
-```bash
-NODE_ENV=production PORT=3000 npm start
-```
-
-The Express production server serves the compiled frontend from `dist` alongside the API routes.
-
 ## 13. Optional Docker Deployment
 
 Build the Docker image:
@@ -337,7 +318,16 @@ Do not bake API keys into Docker images or commit secrets to the repository.
 
 These safeguards are intended for a prototype and should be strengthened before large-scale production deployment.
 
-## 15. Prototype Limitations
+## 15. Prototype Limitations and Assumptions
+
+### Assumptions
+
+- Learners provide their interests, goals, and study availability voluntarily.
+- Career exploration is more useful when combined with practical activities and skill evidence.
+- AI-generated guidance should support, not replace, student judgment and human mentorship.
+- Career indicators are exploratory and should not be interpreted as validated aptitude measurements.
+
+### Limitations
 
 - **Local Persistence:** No cloud accounts, database records, or cross-device synchronization.
 - **AI Evaluation:** Intended for formative coaching, not formal certification or proof of ability.
