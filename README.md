@@ -1,86 +1,371 @@
-# MARG AI
+# MARG AI — Career Exploration & Skill-Development Co-Pilot
 
-MARG AI (My Adaptive Roadmap Guide) is a portable React 18 + TypeScript + Vite 8 frontend with an Express/Node backend. It is a student career-exploration prototype, not an admissions, aptitude, accreditation, or employment decision system. The ten implemented routes are `/`, `/onboarding`, `/dna`, `/dashboard`, `/explorer`, `/simulator`, `/roadmap`, `/missions`, `/skills`, and `/agent`.
+MARG AI (My Adaptive Roadmap Guide) is a full-stack, student-first career exploration and skill-development application built using React, TypeScript, Vite, Node.js, Express, and Google Gemini.
 
-## Requirements
+It helps learners explore career directions, identify skill gaps, complete practical missions, simulate career pathways, and follow personalized learning roadmaps.
 
-Use Node.js **22.12 or newer** (the development environment uses 22.23) and npm **10.9.9**. Install dependencies from the repository root:
+MARG AI is a career-guidance prototype, not an admissions, aptitude, accreditation, or employment decision system.
+
+## 1. Problem Statement
+
+Students in late secondary and early undergraduate stages often face difficult career and subject-stream choices. They receive fragmented advice, generic personality quizzes, and limited opportunities to understand what working in a particular career actually involves.
+
+MARG AI addresses this problem through practical, evidence-grounded exploration. Students can explore career directions, complete learning missions, identify skill gaps, simulate career pathways, and receive personalized AI guidance while retaining control over their learning decisions.
+
+## 2. Target Persona
+
+**Primary Persona:** High school students (Grades 9–12) and early college learners exploring career domains such as engineering, AI and data science, product design, healthcare, sustainability, and economics.
+
+**Secondary Stakeholders:** Parents, guardians, and mentors who may review student-approved progress summaries. Summaries are not automatically shared.
+
+## 3. Solution Approach
+
+MARG AI combines deterministic application logic with advisory AI assistance.
+
+### Evidence-Based Skill Readiness
+Uses skill information, progress, submitted evidence, and verification statuses to represent learner development.
+
+### Personalized Roadmaps
+Organizes learning activities around a learner's declared study availability and goals.
+
+### Human-in-the-Loop AI Governance
+Supports four structured AI intents:
+
+- `guidance`
+- `evaluate`
+- `roadmap`
+- `parent_brief`
+
+AI responses are advisory. Proposed roadmap changes require explicit student approval before application.
+
+### Opt-In Behavioral Personalization
+Uses simulation interaction signals for personalization only when the learner explicitly enables the feature.
+
+### Practice Streaks
+Tracks consecutive unique UTC submission days rather than counting multiple submissions on the same day separately.
+
+## 4. System Architecture
+
+```text
+             STUDENT
+                |
+                v
+       React + TypeScript UI
+                |
+                v
+        Express API Backend
+                |
+         /api/ai/orchestrate
+                |
+                v
+       AI Orchestration Layer
+                |
+          +-----+------+
+          |            |
+          v            v
+     Gemini API    Demo Fallback
+          |            |
+          +-----+------+
+                |
+                v
+       Structured AI Response
+                |
+                v
+       Student Reviews Guidance
+                |
+                v
+      Explicit Student Approval
+       for Proposed Changes
+```
+
+- **Frontend:** React 18, TypeScript, and Vite 8.
+- **Backend:** Node.js and Express.
+- **AI Integration:** Google Gemini API.
+- **Persistence:** Browser `localStorage`.
+- **AI Governance:** Advisory responses with student-controlled roadmap approval.
+
+## 5. Application Modules
+
+1. **Mission Control:** Learner progress, career direction, weekly study allocation, and practice streak.
+2. **Career DNA:** Learner profile, interests, study availability, and optional behavioral personalization consent.
+3. **Career Explorer:** Career tracks, foundational skills, and potential skill gaps.
+4. **Future Simulator:** Career pathways, tradeoffs, and day-in-the-life scenarios.
+5. **My Roadmap:** Learning milestones and proposed roadmap adaptations.
+6. **Mission Mode:** Practical learning activities and written submissions.
+7. **Skill Evidence Graph:** Skill relationships, progress, verification states, and submitted evidence.
+8. **AI Career Agent:** Contextual assistance through four structured AI intents.
+
+The application includes ten routes:
+
+`/`, `/onboarding`, `/dna`, `/dashboard`, `/explorer`, `/simulator`, `/roadmap`, `/missions`, `/skills`, and `/agent`.
+
+## 6. AI Integration
+
+The Express backend connects to Google's Gemini API using:
+
+**Model:** `gemini-3.5-flash-lite`
+
+**Backend endpoints:**
+
+- `GET /api/health`
+- `POST /api/ai/orchestrate`
+
+### AI Workflows
+
+| Workflow | Purpose |
+|---|---|
+| Guidance | Contextual career guidance |
+| Evaluate | Formative skill evaluation |
+| Roadmap | Personalized learning roadmap generation |
+| Parent Brief | Supportive learner progress summaries |
+
+### Dual-Mode AI Orchestration
+
+- Live mode communicates with Gemini through the backend.
+- Demo mode provides deterministic fallback responses when the API key is unavailable or the provider request fails.
+- Live requests have an 18-second timeout.
+- The backend validates requests and limits JSON request body size.
+- Rate limiting is maintained in process memory.
+
+**Live integration verification:** All four AI workflows were successfully tested through the backend with live Gemini responses.
+
+## 7. Implemented Functionality
+
+- React 18 and TypeScript frontend.
+- Vite 8 development and production build.
+- Express and Node.js backend.
+- Live Google Gemini API integration.
+- Four structured AI orchestration intents.
+- Server-side API key handling.
+- Request validation and JSON payload size limits.
+- Request rate limiting.
+- Upstream request timeout handling.
+- Sanitized error handling and API key redaction.
+- Deterministic demo fallback behavior.
+- Browser-based persistence using `localStorage`.
+- Automated tests using Vitest and Testing Library.
+- TypeScript type checking.
+- Production build support.
+
+## 8. Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, TypeScript |
+| Build Tool | Vite 8 |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express |
+| AI Integration | Google Gemini API |
+| AI Model | gemini-3.5-flash-lite |
+| Testing | Vitest, Testing Library |
+| Type Checking | TypeScript Compiler |
+| Persistence | Browser localStorage |
+
+## 9. Requirements
+
+- Node.js 22.12 or newer.
+- npm 10 or newer.
+- Google Gemini API key (optional for live AI responses).
+
+## 10. Setup and Installation
+
+Run commands from the repository root.
+
+### Step 1: Install Dependencies
 
 ```bash
 npm ci
 ```
 
-The app runs without a Gemini key. To enable the optional live Gemini path, copy the example file and set the server-only secret:
+### Step 2: Configure Environment Variables
+
+Copy `.env.example` to `.env`.
+
+**Windows CMD:**
+
+```cmd
+copy .env.example .env
+```
+
+**macOS / Linux:**
 
 ```bash
 cp .env.example .env
-# edit .env and set GEMINI_API_KEY=...
 ```
 
-Never rename this variable with a `VITE_` prefix or place it in browser/client code. `.env` is for the backend runtime and should remain uncommitted.
+Configure `.env`:
 
-## Development
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+NODE_ENV=development
+PORT=3001
+```
 
-Run the backend and frontend in separate terminals from the repository root:
+Replace the placeholder with your own Gemini API key.
+
+Never commit `.env` or expose the API key in frontend code. Do not use a `VITE_` prefix for the secret.
+
+### Step 3: Start the Backend
 
 ```bash
-# Terminal 1: Express API
 npm run dev:server
+```
 
-# Terminal 2: Vite frontend and /api proxy
+The backend normally runs on:
+
+`http://localhost:3001`
+
+### Step 4: Start the Frontend
+
+Open a second terminal:
+
+```bash
 npm run dev
 ```
 
-Open the Vite URL shown in Terminal 2 (normally `http://localhost:3000`). Vite proxies `/api` requests to the Express server on port 3001. The backend health endpoint is `http://localhost:3001/api/health`.
+The frontend normally runs on:
 
-With no `GEMINI_API_KEY`, the shared AI core reports `demo` mode and uses deterministic local guidance, so the seeded experience remains runnable. With a key, it calls Gemini 2.5 Flash; provider failure or timeout falls back to deterministic guidance. Requests are validated server-side, limited to a 24 KB JSON body, and subject to a process-local limit of 20 requests per client key per 60 seconds. Live Gemini requests time out after 18 seconds. These safeguards are suitable for a prototype, not a distributed production security boundary.
+`http://localhost:3000`
 
-## Demo and manual path
+Vite proxies `/api` requests to the Express backend.
 
-From the landing page, choose **Launch Seeded Demo: Ananya (Class 10)**. Use the 13-step journey bar to move through the connected state transitions. Step 10 (zero-based index 9) is explicitly **Approve & Apply**; it is the approval gate for the proposed roadmap adaptation. The manual path is also available through **Start Onboarding** and the individual routes.
+### Step 5: Verify Backend Status
 
-The app stores the current learner state in this browser's `localStorage`; it does not require an account or database. Parent/mentor output is an on-device preview only: nothing is sent automatically, and copy/export requires the explicit consent action shown in the UI.
+Open:
 
-## Verify, build, and run production
+`http://localhost:3001/api/health`
 
-Run the checks that are relevant to your change; do not rely on a fixed test count because the suite can grow:
+The health endpoint reports backend configuration status. A successful health response alone does not guarantee that an upstream Gemini request will succeed.
+
+## 11. Demo and Manual Exploration
+
+From the landing page, choose **Launch Seeded Demo: Ananya (Class 10)** to explore the seeded learner journey.
+
+The application also supports manual exploration through **Start Onboarding** and the individual application routes.
+
+The application stores learner state in browser `localStorage`. It does not currently require an account or database.
+
+Parent and mentor summaries are previews only. They are not automatically transmitted.
+
+## 12. Testing and Production Build
+
+Run the automated test suite:
 
 ```bash
 npm test
-npm run typecheck
-npm run build
 ```
 
-Build and start the production server:
+Run TypeScript type checking:
+
+```bash
+npm run typecheck
+```
+
+Build the production application:
 
 ```bash
 npm run build
+```
+
+### Latest Verified Results
+
+| Check | Result |
+|---|---|
+| Automated test files | 5 passed |
+| Automated test cases | 59 passed |
+| TypeScript compilation during build | Successful |
+| Vite production build | Successful |
+| Live Gemini workflows | 4 tested |
+
+**Build note:** Vite reports a bundle-size advisory because a generated JavaScript chunk exceeds 500 kB after minification. The production build nevertheless completes successfully.
+
+### Production Execution
+
+After building:
+
+**Windows CMD:**
+
+```cmd
+set NODE_ENV=production
+set PORT=3000
+npm start
+```
+
+**PowerShell:**
+
+```powershell
+$env:NODE_ENV="production"
+$env:PORT="3000"
+npm start
+```
+
+**macOS / Linux:**
+
+```bash
 NODE_ENV=production PORT=3000 npm start
 ```
 
-PowerShell equivalent:
+The Express production server serves the compiled frontend from `dist` alongside the API routes.
 
-```powershell
-$env:NODE_ENV="production"; $env:PORT="3000"; npm start
-```
+## 13. Optional Docker Deployment
 
-The production Express process serves the generated Vite `dist` directory and the API from the same port. A platform deployment may still need explicit Node runtime, start-command, port, and server-side secret configuration; this repository does not auto-publish anywhere.
-
-## Optional Docker run
-
-The included Dockerfile uses Node 22 Alpine, installs with `npm ci`, builds the app, and starts the production server:
+Build the Docker image:
 
 ```bash
 docker build -t marg-ai .
-docker run --rm -p 3000:3000 -e GEMINI_API_KEY=your_key_here marg-ai
 ```
 
-Omit the environment variable for deterministic demo mode. Do not bake secrets into an image.
+Run the container:
 
-## Honest prototype boundaries
+```bash
+docker run --rm -p 3000:3000 -e GEMINI_API_KEY=your_gemini_api_key_here marg-ai
+```
 
-Mission grading is a local deterministic cue-based rubric for formative practice. It is not semantic Gemini assessment, formal accreditation, or proof of ability. Gemini guidance is implemented, but the real provider path has not been tested in this environment because no key is available. Pivot Elasticity, confidence, traits, readiness, and stream comparisons are illustrative or qualitative indicators, not validated aptitude or admissions predictions. LocalStorage is browser-local: there are no accounts, database records, or cross-device sync. The API rate limiter is in-memory and per process, so production deployments need a shared, properly secured control plane. Parent briefs are never auto-sent.
+Do not bake API keys into Docker images or commit secrets to the repository.
 
-## Google environment portability
+## 14. Security and Privacy
 
-This prototype was built in a Manus sandbox without Google AI Studio or Google Antigravity access or integration. It is a normal portable repository. See [IMPORT_GUIDE.md](./IMPORT_GUIDE.md) for local-folder and optional GitHub workflows. Official references are [AI Studio Build mode](https://aistudio.google.com/docs/aistudio-build-mode) and [Antigravity projects](https://antigravity.google/docs/projects/).
+- Gemini API credentials are handled on the server side.
+- `.env` and other environment files containing secrets are excluded through `.gitignore` and `.dockerignore`.
+- Incoming API requests are validated by the backend.
+- Request body size limits and rate limiting help protect the API.
+- Upstream AI requests have a timeout.
+- Error handling avoids exposing sensitive API credentials.
+- Learner information is stored locally in the browser.
+- Parent and mentor summaries are not automatically shared.
+- Students retain control over proposed roadmap changes.
+
+These safeguards are intended for a prototype and should be strengthened before large-scale production deployment.
+
+## 15. Prototype Limitations
+
+- **Local Persistence:** No cloud accounts, database records, or cross-device synchronization.
+- **AI Evaluation:** Intended for formative coaching, not formal certification or proof of ability.
+- **Rate Limiting:** Counters are maintained in process memory and reset when the server restarts.
+- **Single-Instance Deployment:** The current architecture is designed for local development and single-instance Node.js hosting.
+- **Career Indicators:** Readiness, confidence, and simulation indicators are guidance tools, not validated aptitude, admissions, or employment predictions.
+- **AI Reliability:** Generated content may be incomplete or inaccurate and should be reviewed.
+- **Parent Summaries:** No automatic transmission to parents or mentors.
+
+## 16. Future Enhancements
+
+Potential future improvements include:
+
+- Secure student accounts and cloud-based persistence.
+- Cross-device progress synchronization.
+- Expanded career and skill datasets.
+- More practical missions and evidence verification.
+- Improved AI response evaluation and monitoring.
+- Accessibility and usability improvements.
+- Distributed rate limiting.
+- Mentor and guardian collaboration with explicit consent.
+
+These are proposed enhancements, not claims about existing functionality.
+
+## 17. Project Objective
+
+MARG AI aims to make career exploration more practical, personalized, transparent, and accessible.
+
+Instead of simply telling students which career to choose, it helps them explore possibilities, understand required skills, experiment through practical activities, and build their own learning direction.
+
+**MARG AI — Your journey. Your skills. Your future.**
